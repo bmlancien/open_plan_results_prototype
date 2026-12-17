@@ -1728,12 +1728,39 @@ function downloadCsv(it) {
 var STORE_KEY = "openplan.resultsPrototype";
 var SAVED = ["notice", "cmpHint", "shown", "collapsed", "scenario", "compared", "hiddenSubs"];
 
+// ids of all charts in the catalogue; saved with the view as "known"
+function chartIds(logic) {
+  var ids = [];
+  logic.catalog().forEach(function (sec) { sec.subs.forEach(function (sub) { sub.items.forEach(function (i) { ids.push(i.id); }); }); });
+  return ids;
+}
+
+// A saved view lists the charts to show, so charts added to the catalogue later would be missing.
+// Add those that are shown by default and were not known when the view was saved; a chart that was
+// known but is not in the list was hidden on purpose and stays hidden.
+function addNewCharts(logic, known) {
+  if (!logic.state.shown) { return; }
+  // views saved before "known" existed: only q-network is newer
+  var old = known || chartIds(logic).filter(function (id) { return id !== "q-network"; });
+  var shown = Object.assign({}, logic.state.shown);
+  logic.catalog().forEach(function (sec) {
+    sec.subs.forEach(function (sub) {
+      var list = shown[sub.id] || [];
+      shown[sub.id] = list.concat(sub.items.filter(function (i) {
+        return i.def && old.indexOf(i.id) === -1 && list.indexOf(i.id) === -1;
+      }).map(function (i) { return i.id; }));
+    });
+  });
+  logic.state.shown = shown;
+}
+
 function createPage(mode) {
   var logic = new ResultsLogic();
   logic.state.compare = mode === "compare";
   try {
     var saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || "{}");
     SAVED.forEach(function (k) { if (k in saved) { logic.state[k] = saved[k]; } });
+    addNewCharts(logic, saved.known);
   } catch (err) { /* no storage: defaults */ }
   return logic;
 }
@@ -1786,6 +1813,7 @@ if (typeof document !== "undefined") {
       try {
         var keep = {};
         SAVED.forEach(function (k) { keep[k] = logic.state[k]; });
+        keep.known = chartIds(logic);
         window.localStorage.setItem(STORE_KEY, JSON.stringify(keep));
       } catch (err) { /* storage blocked */ }
       render();

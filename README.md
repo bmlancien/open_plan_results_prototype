@@ -49,7 +49,8 @@ and use only the behaviour, or keep the JS rendering and fill `RESULTS_DATA` fro
 - **Keyboard**: Escape closes the open menu and returns focus to its button; focus stays on the
   control after every redraw; changes are announced in a live region.
 - **Saved per browser** (`localStorage["openplan.resultsPrototype"]`): notice and hint hidden,
-  hidden/added charts, collapsed subsections, selected scenarios.
+  hidden/added charts, collapsed subsections, selected scenarios. Default charts added to the
+  catalogue later also appear in saved views; charts the user has hidden stay hidden.
 
 ## Good to know
 
