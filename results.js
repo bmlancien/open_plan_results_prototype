@@ -168,6 +168,9 @@ var RESULTS_DATA = {
         { id: 'q-buildings', title: 'Wärmeverbrauch nach Gebäude', kind: 'hbar', def: true, labelHead: 'Gebäude', total: true, totalHead: 'Bedarf',
           data: { unit: 'MWh/a', series: [{ name: 'Wärmenetz', color: C.netz }, { name: 'Luft-Wärmepumpe', color: C.luftWp }, { name: 'Gaskessel', color: C.gas }],
             rows: [{ label: 'Bildung', values: [500, 0, 0] }, { label: 'Gewerbehof', values: [280, 70, 0] }, { label: 'Wohnen', values: [150, 75, 25] }] } },
+        // only the producers feeding the heating network (energy-mix above: the whole system)
+        { id: 'q-network', title: 'Erzeugung Wärmenetz', kind: 'share', def: true, hint: 'Welche Anlagen das Wärmenetz speisen', labelHead: 'Erzeuger', unit: 'MWh/a',
+          parts: [['Fluss-Wärmepumpe', 545, C.flussWp], ['Industrielle Abwärme', 320, C.abwaerme], ['Biomasse-BHKW', 135, C.bhkw]] },
         { id: 'q-central', title: 'Zentral vs. dezentral', kind: 'kpi', hint: 'Gestehungskosten, Investition, Betrieb, Bezug', tiles: [
           { label: 'Wärmegestehungskosten', value: '8–12', unit: 'ct/kWh' }, { label: 'Investitionskosten', value: '5.300.000', unit: '€' }, { label: 'Betriebskosten', value: '133.000', unit: '€/a' }, { label: 'Gesamter Bezug', value: '1.100', unit: 'MWh/a' }] }] }] }
   ];
